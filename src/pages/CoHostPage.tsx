@@ -25,6 +25,9 @@ import { DEFAULT_REGIE_SESSION_CODE, hashCohostPin } from '../utils/cohostPin';
 type RegieTab = 'participants' | 'live' | 'pv';
 type ParticipantFilter = 'all' | 'connected' | 'waiting';
 
+// Accès « PV & Export CSV » masqué dans Secrétariat & Régie (réservé à l'animateur principal)
+const SHOW_REGIE_PV_TAB: boolean = false;
+
 function getSessionStorageKey(sessionCode: string): string {
   return `pulseslide_regie_auth_v1_${sessionCode.toUpperCase()}`;
 }
@@ -580,7 +583,7 @@ export default function CoHostPage() {
 
               <p className="text-[11px] text-center text-slate-500 leading-relaxed">
                 Accès réservé au Secrétariat / Régie : recherche des codes, ajout de retardataires,
-                déblocage individuel (#0000), suivi en direct et export PV CSV.
+                déblocage individuel (#0000) et suivi en direct.
               </p>
             </form>
           )}
@@ -711,7 +714,11 @@ export default function CoHostPage() {
         )}
 
         {/* Onglets de navigation */}
-        <nav className="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+        <nav
+          className={`grid ${
+            SHOW_REGIE_PV_TAB ? 'grid-cols-3' : 'grid-cols-2'
+          } gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800`}
+        >
           <button
             type="button"
             onClick={() => setActiveTab('participants')}
@@ -736,21 +743,23 @@ export default function CoHostPage() {
             <BarChart3 className="w-4 h-4" />
             <span>Suivi Scrutin</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('pv');
-              void refreshAllData(true);
-            }}
-            className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition ${
-              activeTab === 'pv'
-                ? 'bg-indigo-600 text-white shadow'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
-            }`}
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            <span>PV &amp; Export CSV ({realQuestions.length})</span>
-          </button>
+          {SHOW_REGIE_PV_TAB && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('pv');
+                void refreshAllData(true);
+              }}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition ${
+                activeTab === 'pv'
+                  ? 'bg-indigo-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+              }`}
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>PV &amp; Export CSV ({realQuestions.length})</span>
+            </button>
+          )}
         </nav>
 
         {/* ====================================================================
@@ -1009,9 +1018,9 @@ export default function CoHostPage() {
         )}
 
         {/* ====================================================================
-            ONGLET 3 : PROCÈS-VERBAL & EXPORT CSV
+            ONGLET 3 : PROCÈS-VERBAL & EXPORT CSV (masqué quand SHOW_REGIE_PV_TAB = false)
            ==================================================================== */}
-        {activeTab === 'pv' && (
+        {SHOW_REGIE_PV_TAB && activeTab === 'pv' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
